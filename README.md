@@ -1,0 +1,114 @@
+# FoundIt – Smart Lost & Found Platform
+
+A MERN application that connects people who have lost belongings with people who have found them, in colleges, offices and public spaces.
+
+## Problem statement
+Lost-and-found in shared spaces usually means a noticeboard or a WhatsApp group: nothing is searchable, nobody can prove ownership, and reports disappear. FoundIt gives every report a searchable listing and a claim workflow, so a finder can review ownership claims and hand the item to the right person.
+
+## Features
+1. **Authentication** – register, login, logout, bcrypt-hashed passwords, JWT, protected routes.
+2. **Lost reports** – title, description, category, location, date lost, optional photo.
+3. **Found reports** – same fields with date found.
+4. **Browse & search** – item cards, debounced text search, Lost/Found filter, category filter, pagination, detail pages.
+5. **Claim management** – claim a found item with a message; the finder accepts or rejects. Duplicate claims, claiming your own item and acting on someone else's claim are blocked. Accepting a claim marks the item `claimed`, rejects other pending claims and reveals contact details to the claimant.
+6. **Dashboard** – total / lost / found counts, pending claims, recent activity, view / edit / delete your reports.
+- Light ("Hybrid Modern Minimal": charcoal sidebar, light content, violet accent) and full dark theme with a toggle, saved in `localStorage`.
+
+## Tech stack
+React 18, Vite 8, Tailwind CSS 3, React Router 7, Axios, Lucide React · Node.js, Express 4 · MongoDB, Mongoose 8 · JWT (`jsonwebtoken`), `bcryptjs` · Jest, Supertest, mongodb-memory-server.
+
+## Architecture
+```
+FoundIt/
+├── client/                 React + Vite
+│   └── src/
+│       ├── components/     Reusable UI (ItemCard, ItemForm, Badges, Spinner, EmptyState, ...)
+│       ├── context/        AuthContext, ThemeContext, ToastContext
+│       ├── hooks/          useDebounce
+│       ├── layouts/        AppLayout (sidebar + header)
+│       ├── pages/          Browse, ItemDetail, ReportItem, EditItem, Claims, Dashboard, AuthPage
+│       ├── services/       api.js (Axios instance, JWT interceptor, error helper)
+│       └── utils/          formatting, image compression
+├── server/
+│   ├── config/             db.js
+│   ├── controllers/        auth, item, claim logic
+│   ├── middleware/         auth.js (JWT), errorHandler.js
+│   ├── models/             User, Item, Claim
+│   ├── routes/             authRoutes, itemRoutes, claimRoutes
+│   ├── utils/              AppError, asyncHandler, generateToken, constants
+│   ├── tests/              api.test.js
+│   └── server.js
+├── docs/                   Postman collection
+└── README.md
+```
+
+Key design decisions
+- **Central error handling**: controllers `throw new AppError(msg, status)`; one middleware converts it, Mongoose validation errors, bad ObjectIds (400) and duplicate keys (409) into `{ success: false, message }`.
+- **Ownership checks** live in controllers (`item.reportedBy.equals(req.user._id)`), never trusting client-supplied owner ids.
+- **Duplicate claims** are prevented twice: a controller check (friendly 409) and a unique compound index on `(item, claimant)` (race-proof).
+- **Images** are compressed in the browser (max 800px JPEG) and stored as data URLs in MongoDB, so no external service is needed. Cloudinary could replace this later.
+- `Claim.owner` duplicates `Item.reportedBy` so "claims received" is a single indexed query.
+
+## Setup
+Prerequisites: Node 20.19+ (or 22.12+), a MongoDB instance (local or Atlas). Vite 8 requires this Node version range.
+
+```bash
+# backend
+cd server
+npm install
+cp .env.example .env        # then edit MONGO_URI and JWT_SECRET
+npm run dev                 # http://localhost:5000  (check /api/health)
+
+# frontend (new terminal)
+cd client
+npm install
+cp .env.example .env
+npm run dev                 # http://localhost:5173
+```
+
+### Environment variables
+`server/.env`: `MONGO_URI`, `JWT_SECRET`, `PORT=5000`, `CLIENT_URL` (the frontend origin, for CORS).
+`client/.env`: `VITE_API_URL` (e.g. `http://localhost:5000/api`).
+Real `.env` files are git-ignored; only `.env.example` files are committed.
+
+## API documentation
+All responses are JSON: `{ success: true, data }` or `{ success: false, message, errors? }`. Protected routes need `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | – | `{ name, email, password }` → 201 `{ token, user }`; 409 duplicate email |
+| POST | `/api/auth/login` | – | `{ email, password }` → 200; 401 on bad credentials |
+| GET | `/api/auth/me` | ✔ | Current user |
+| GET | `/api/items` | – | Query: `q`, `type`, `category`, `status`, `reportedBy`, `page`, `limit` |
+| GET | `/api/items/:id` | – | One item (404 if missing, 400 if malformed id) |
+| POST | `/api/items` | ✔ | Create lost/found report |
+| PUT | `/api/items/:id` | ✔ owner | Update (403 for non-owners) |
+| DELETE | `/api/items/:id` | ✔ owner | Delete item and its claims |
+| POST | `/api/claims` | ✔ | `{ itemId, message }`; 409 duplicate, 403 own item, 400 lost/unavailable item |
+| GET | `/api/claims/my` | ✔ | Claims I made (finder email shown only once accepted) |
+| GET | `/api/claims/received` | ✔ | Claims on my items |
+| PUT | `/api/claims/:id` | ✔ owner | `{ status: "accepted" \| "rejected" }` |
+
+A Postman collection is in `docs/FoundIt.postman_collection.json` (import it, set `baseUrl`).
+
+## Testing
+
+**Automated API tests** (`cd server && npm test`) cover: registration, password hashing, duplicate email, invalid input, login success / wrong password / unknown email, `/me` token checks, item creation + validation, spoofed `reportedBy`, search and filters, get by id (200/404/400), owner-only edit and delete (403), claim creation and validation, duplicate-claim prevention, own-item and lost-item claims, hidden contact details, accept / reject, authorization, auto-rejection of other claims, and cascade delete.
+Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so it needs internet access.
+
+**Manual checklist** (frontend – to be ticked off by you while running the app): theme toggle and persistence after refresh in both themes on every page, responsive layout and mobile drawer, protected-route redirect and return to the original page after login, form validation messages, image upload, claim flow with two accounts.
+
+**Verified in this workspace (11 Dec 2026):** `npm test -- --runInBand` passed all 22 API tests; `npm run build` completed the Vite 8 production build; `npm audit` reported 0 vulnerabilities after the client dependency updates. The browser-based manual checklist below has not been run.
+
+### Known limitations
+- Images are stored as base64 in MongoDB (fine for a demo; use object storage at scale).
+- JWT is kept in `localStorage` (simple, but exposed to XSS; httpOnly cookies would be stronger).
+- No email notifications, password reset, rate limiting or report moderation.
+- The browse search uses regex matching, not a full-text index.
+- No frontend automated tests; the UI is tested manually.
+
+## Code0 usage
+_Fill this section in yourself, honestly, with 3–5 activities where you actually used the Code0 extension while working on this project (for example architecture, API creation, schemas, React/theme work, debugging). For each: how Code0 helped, what you verified yourself, and the outcome._ This code was not written with Code0, so nothing is claimed here on your behalf.
+
+## Deployment
+Not deployed. Suggested path: MongoDB Atlas + Render (server, set the env vars above) + Vercel/Netlify (client, set `VITE_API_URL`).
