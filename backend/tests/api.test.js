@@ -9,20 +9,26 @@ const app = require('../server');
 let mongod;
 
 beforeAll(async () => {
-  // Mongoose 9's MongoDB driver needs a compatible MongoDB server binary.
+  // Mongoose 9's MongoDB driver needs a compatible binary. Supplying the OS
+  // runtime adapter also avoids Jest's VM blocking the driver's dynamic import.
   mongod = await MongoMemoryServer.create({ binary: { version: '7.0.14' } });
-  await mongoose.connect(mongod.getUri());
+  await mongoose.connect(mongod.getUri(), {
+    serverSelectionTimeoutMS: 10000,
+    runtimeAdapters: { os: require('os') },
+  });
   // Make sure unique indexes exist before tests rely on them
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongod.stop();
+  if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+  if (mongod) await mongod.stop();
 });
 
 afterEach(async () => {
-  for (const c of Object.values(mongoose.connection.collections)) await c.deleteMany({});
+  if (mongoose.connection.readyState === 1) {
+    for (const c of Object.values(mongoose.connection.collections)) await c.deleteMany({});
+  }
 });
 
 const register = async (name, email = `${name}@test.com`, password = 'secret123') => {
