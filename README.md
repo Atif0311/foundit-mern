@@ -96,9 +96,11 @@ A Postman collection is in `docs/FoundIt.postman_collection.json` (import it, se
 **Automated API tests** (`cd server && npm test`) cover: registration, password hashing, duplicate email, invalid input, login success / wrong password / unknown email, `/me` token checks, item creation + validation, spoofed `reportedBy`, search and filters, get by id (200/404/400), owner-only edit and delete (403), claim creation and validation, duplicate-claim prevention, own-item and lost-item claims, hidden contact details, accept / reject, authorization, auto-rejection of other claims, and cascade delete.
 Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so it needs internet access.
 
-**Manual checklist** (not fully verified): theme persistence across refreshes and pages, mobile drawer and responsive layouts, protected-route return-to-page flow, form validation, image upload, and end-to-end claims using two accounts still need browser-level checks.
+**Browser checks completed (12 Dec 2026):** the browse and dashboard pages render without console errors; switching themes persists after refresh; an invalid report shows field errors; a temporary lost report was created, edited, and deleted, and the dashboard returned to zero reports.
 
-**Verified in this workspace (12 Dec 2026):** `server`: `npm test -- --runInBand` passed all 22 API tests. `client`: `npm run build` completed the Vite 8 production build. Local smoke checks returned HTTP 200 for the frontend, `/api/health`, and `/api/items`. The API smoke check used a disposable in-memory MongoDB; a persistent MongoDB connection was not verified because MongoDB is not running locally. The earlier `npm audit` check reported 0 vulnerabilities after the client dependency updates. Browser interaction checks are still needed for the manual checklist above.
+**Still to check in a browser:** mobile drawer and narrow-screen layout, registration/login redirect flow, optional image upload, and the complete claim flow with two accounts. The API suite separately covers claim submission, duplicate prevention, accept/reject, and authorization.
+
+**Verified in this workspace (12 Dec 2026):** `server`: `npm test -- --runInBand` passed all 22 API tests. `client`: `npm run build` completed the Vite 8 production build. Local smoke checks returned HTTP 200 for the frontend, `/api/health`, and `/api/items`. Browser create/edit/delete checks used the local API and the temporary report was removed. A connection attempt to the configured `MONGO_URI` failed with `MongooseServerSelectionError`, so persistent MongoDB access is unavailable from this workspace. The earlier `npm audit` check reported 0 vulnerabilities after the client dependency updates.
 
 ### Known limitations
 - Images are stored as base64 in MongoDB (fine for a demo; use object storage at scale).
@@ -108,7 +110,7 @@ Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so i
 - No frontend automated tests; the UI is tested manually.
 
 ## Code0 usage
-_Code0 activity documentation is pending._ The Code0 extension is installed, but its sign-in requires a Frigga organisation account. No Code0-assisted coding activity is claimed until the extension is authenticated and used; document 3–5 genuine activities, your independent checks, and their outcomes after access is available.
+_Code0 activity documentation is pending._ The extension is installed and signed in, but the debugging review request failed because its selected OpenRouter provider is not connected. The VS Code panel also reports no repository connected to the team graph. No Code0-assisted coding result is claimed. After connecting a provider and completing real sessions, document 3–5 activities, independent checks, and outcomes here.
 
 ## Deployment
-Not deployed. Suggested path: MongoDB Atlas + Render (server, set the env vars above) + Vercel/Netlify (client, set `VITE_API_URL`).
+Not deployed. The configured MongoDB URI is currently unreachable, and no GitHub remote or GitHub CLI/connector is available in this workspace, so the public `foundit-mern` repository could not be created or pushed. Suggested path after connecting accounts: MongoDB Atlas + Render (server, set the env vars above) + Vercel/Netlify (client, set `VITE_API_URL`).
