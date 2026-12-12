@@ -110,7 +110,7 @@ Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so i
 - No frontend automated tests; the UI is tested manually.
 
 ## Code0 usage
-_Code0 activity documentation is pending._ The extension is installed and signed in, and OpenRouter now reports connected. Before the first chat, CodeZero displayed a consent notice saying repository context is sent to OpenRouter and free-model providers may retain prompts or use them for training; that notice is awaiting user approval. The VS Code panel also reports no repository connected to the team graph. No Code0-assisted coding result is claimed until a review completes. Then document 3–5 genuine activities, independent checks, and outcomes here.
+_Code0 activity documentation is pending._ The extension is installed and signed in, and OpenRouter reports connected. Before the first chat, CodeZero displayed a consent notice saying repository context is sent to OpenRouter and free-model providers may retain prompts or use them for training. The user declined that transmission, so no project context was sent and no CodeZero-assisted coding activity is claimed. The VS Code panel also reports no repository connected to the team graph.
 
 ## Deployment
 Not deployed. The configured MongoDB URI is currently unreachable, and no GitHub remote or GitHub CLI/connector is available in this workspace, so the public `foundit-mern` repository could not be created or pushed. Suggested path after connecting accounts: MongoDB Atlas + Render (server, set the env vars above) + Vercel/Netlify (client, set `VITE_API_URL`).
