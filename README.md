@@ -74,6 +74,22 @@ npm run dev                 # http://localhost:5173
 
 The configured MongoDB database currently contains three clearly labeled sample reports (`Demo: Navy water bottle`, `Demo: USB-C charger`, and `Demo: Key ring with green tag`). They are associated with the account that owns the existing report. A fresh database is not automatically seeded; register and create reports to try the app locally. No public demo URL is deployed yet.
 
+## Screenshots
+These screenshots show the login page, dashboard, searchable browse page, lost/found report forms, and claims workflow. Account and claimant contact details have been redacted for the public repository.
+
+<p align="center">
+  <img src="docs/screenshots/01-login.png" alt="FoundIt login page" width="49%" />
+  <img src="docs/screenshots/02-dashboard.png" alt="FoundIt dashboard" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/03-browse-items.png" alt="Browse and filter lost and found items" width="49%" />
+  <img src="docs/screenshots/04-report-lost.png" alt="Lost item report form" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/05-report-found.png" alt="Found item report form" width="49%" />
+  <img src="docs/screenshots/06-claims.png" alt="Claims page with contact details redacted" width="49%" />
+</p>
+
 ### Environment variables
 `backend/.env`: `MONGO_URI`, `JWT_SECRET`, `PORT=5000`, `CLIENT_URL` (the frontend origin, for CORS).
 `frontend/.env`: `VITE_API_URL` (e.g. `http://localhost:5000/api`).
