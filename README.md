@@ -15,12 +15,12 @@ Lost-and-found in shared spaces usually means a noticeboard or a WhatsApp group:
 - Light ("Hybrid Modern Minimal": charcoal sidebar, light content, violet accent) and full dark theme with a toggle, saved in `localStorage`.
 
 ## Tech stack
-React 18, Vite 8, Tailwind CSS 3, React Router 7, Axios, Lucide React · Node.js, Express 4 · MongoDB, Mongoose 8 · JWT (`jsonwebtoken`), `bcryptjs` · Jest, Supertest, mongodb-memory-server.
+React 18, Vite 8, Tailwind CSS 3, React Router 7, Axios, Lucide React · Node.js, Express 4 · MongoDB, Mongoose 9 · JWT (`jsonwebtoken`), `bcryptjs` · Jest, Supertest, mongodb-memory-server.
 
 ## Architecture
 ```
 FoundIt/
-├── client/                 React + Vite
+├── frontend/               React + Vite
 │   └── src/
 │       ├── components/     Reusable UI (ItemCard, ItemForm, Badges, Spinner, EmptyState, ...)
 │       ├── context/        AuthContext, ThemeContext, ToastContext
@@ -29,7 +29,7 @@ FoundIt/
 │       ├── pages/          Browse, ItemDetail, ReportItem, EditItem, Claims, Dashboard, AuthPage
 │       ├── services/       api.js (Axios instance, JWT interceptor, error helper)
 │       └── utils/          formatting, image compression
-├── server/
+├── backend/
 │   ├── config/             db.js
 │   ├── controllers/        auth, item, claim logic
 │   ├── middleware/         auth.js (JWT), errorHandler.js
@@ -54,21 +54,29 @@ Prerequisites: Node 20.19+ (or 22.12+), a MongoDB instance (local or Atlas). Vit
 
 ```bash
 # backend
-cd server
+cd backend
 npm install
 cp .env.example .env        # then edit MONGO_URI and JWT_SECRET
 npm run dev                 # http://localhost:5000  (check /api/health)
 
 # frontend (new terminal)
-cd client
+cd frontend
 npm install
 cp .env.example .env
 npm run dev                 # http://localhost:5173
 ```
 
+## Demo walkthrough
+1. Open Browse and search or filter for a lost or found report.
+2. Open an item to see its details. Register a second account and submit a claim on a found item.
+3. Sign in as the report owner, review the received claim, then accept or reject it.
+4. Open the dashboard to view report and claim activity; switch themes and reload to check that the preference persists.
+
+The configured MongoDB database currently contains three clearly labeled sample reports (`Demo: Navy water bottle`, `Demo: USB-C charger`, and `Demo: Key ring with green tag`). They are associated with the account that owns the existing report. A fresh database is not automatically seeded; register and create reports to try the app locally. No public demo URL is deployed yet.
+
 ### Environment variables
-`server/.env`: `MONGO_URI`, `JWT_SECRET`, `PORT=5000`, `CLIENT_URL` (the frontend origin, for CORS).
-`client/.env`: `VITE_API_URL` (e.g. `http://localhost:5000/api`).
+`backend/.env`: `MONGO_URI`, `JWT_SECRET`, `PORT=5000`, `CLIENT_URL` (the frontend origin, for CORS).
+`frontend/.env`: `VITE_API_URL` (e.g. `http://localhost:5000/api`).
 Real `.env` files are git-ignored; only `.env.example` files are committed.
 
 ## API documentation
@@ -93,24 +101,33 @@ A Postman collection is in `docs/FoundIt.postman_collection.json` (import it, se
 
 ## Testing
 
-**Automated API tests** (`cd server && npm test`) cover: registration, password hashing, duplicate email, invalid input, login success / wrong password / unknown email, `/me` token checks, item creation + validation, spoofed `reportedBy`, search and filters, get by id (200/404/400), owner-only edit and delete (403), claim creation and validation, duplicate-claim prevention, own-item and lost-item claims, hidden contact details, accept / reject, authorization, auto-rejection of other claims, and cascade delete.
+**Automated API tests** (`cd backend && npm test`) cover: registration, password hashing, duplicate email, invalid input, login success / wrong password / unknown email, `/me` token checks, item creation + validation, spoofed `reportedBy`, search and filters, get by id (200/404/400), owner-only edit and delete (403), claim creation and validation, duplicate-claim prevention, own-item and lost-item claims, hidden contact details, accept / reject, authorization, auto-rejection of other claims, and cascade delete.
 Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so it needs internet access.
 
 **Browser checks completed (12 Dec 2026):** the browse and dashboard pages render without console errors; switching themes persists after refresh; an invalid report shows field errors; a temporary lost report was created, edited, and deleted, and the dashboard returned to zero reports.
 
 **Still to check in a browser:** mobile drawer and narrow-screen layout, registration/login redirect flow, optional image upload, and the complete claim flow with two accounts. The API suite separately covers claim submission, duplicate prevention, accept/reject, and authorization.
 
-**Verified in this workspace (12 Dec 2026):** `server`: `npm test -- --runInBand` passed all 22 API tests. `client`: `npm run build` completed the Vite 8 production build. Local smoke checks returned HTTP 200 for the frontend, `/api/health`, and `/api/items`. Browser create/edit/delete checks used the local API and the temporary report was removed. A connection attempt to the configured `MONGO_URI` failed with `MongooseServerSelectionError`, so persistent MongoDB access is unavailable from this workspace. The earlier `npm audit` check reported 0 vulnerabilities after the client dependency updates.
+**Verified in this workspace (12 Dec 2026):** `frontend`: `npm run build` completed the Vite 8 production build, and its production dependency audit reported 0 vulnerabilities. The backend's production dependency audit also reported 0 vulnerabilities after upgrading Mongoose to 9.13.4. The full backend audit reported 20 moderate findings in development/test dependencies and no critical findings after upgrading `mongodb-memory-server`. A live, read-only connection to the configured MongoDB database succeeded and returned a successful ping. The `users`, `items`, and `claims` collections and expected unique indexes are present. Read-only consistency checks found no reports with missing owners, no claims with missing item/user references, and no duplicate item/claimant pairs. The database contained 2 users, 1 item, and 1 claim at check time. A temporary server using the upgraded Mongoose runtime returned successful `/api/health` and `/api/items` responses; it returned one existing item, and the temporary server was stopped. A standalone test verified that Mongoose 9 can connect to the MongoDB 7.0.14 test binary and initialize model indexes. The full Jest suite is **not verified after the dependency upgrade**: two reruns remained silent, one for over a minute, and were stopped; an earlier run against the cached MongoDB 6.0.14 binary failed the Mongoose 9 handshake. The fixture now requests MongoDB 7.0.14. Browser checks covered theme persistence, report validation, and lost-report creation/edit/deletion; temporary browser data was deleted.
 
 ### Known limitations
 - Images are stored as base64 in MongoDB (fine for a demo; use object storage at scale).
 - JWT is kept in `localStorage` (simple, but exposed to XSS; httpOnly cookies would be stronger).
+- The owner of an item can see a claimant's email in received claims before deciding; claimant-facing owner email remains hidden until acceptance.
+- Image input is length-limited but the API does not validate that it is a supported image data URL. The UI compresses uploaded images before submission.
+- Configure `NODE_ENV=production` when deploying so unexpected 500 responses do not include development error details.
 - No email notifications, password reset, rate limiting or report moderation.
 - The browse search uses regex matching, not a full-text index.
 - No frontend automated tests; the UI is tested manually.
 
 ## Code0 usage
-_Code0 activity documentation is pending._ The extension is installed and signed in, and OpenRouter reports connected. Before the first chat, CodeZero displayed a consent notice saying repository context is sent to OpenRouter and free-model providers may retain prompts or use them for training. The user declined that transmission, so no project context was sent and no CodeZero-assisted coding activity is claimed. The VS Code panel also reports no repository connected to the team graph.
+CodeZero was used with the user's approval to send project context through the connected OpenRouter provider. The extension showed that free-model providers may retain prompts or use them for training. The following work was reviewed independently:
+
+1. **Frontend debugging:** CodeZero traced the blank page to stale/incomplete Vite dependency optimization and suggested clearing the optimize cache. I independently confirmed the React optimized module requests returned 504 `Outdated Optimize Dep`, restarted Vite with `--force`, and verified the browse page rendered without console errors.
+2. **Architecture review:** CodeZero summarized the frontend/backend structure and API boundaries. I checked its description against the actual routes, models, controllers, React pages, and the API tests. The implementation follows the requested modular structure; browser automation and persistent-database checks were tracked separately. The API suite passed before the Mongoose upgrade; its post-upgrade status is recorded above.
+3. **MongoDB and security review:** CodeZero flagged dependency and input/privacy concerns. I independently pinged the configured database, checked collection/index metadata and document references without changing records, ran npm audits, and updated Mongoose plus the in-memory MongoDB test fixture. Production dependencies now audit clean; the full server audit still has moderate findings in development/test dependencies.
 
 ## Deployment
-Not deployed. The configured MongoDB URI is currently unreachable, and no GitHub remote or GitHub CLI/connector is available in this workspace, so the public `foundit-mern` repository could not be created or pushed. Suggested path after connecting accounts: MongoDB Atlas + Render (server, set the env vars above) + Vercel/Netlify (client, set `VITE_API_URL`).
+**Source repository:** [github.com/Atif0311/foundit-mern](https://github.com/Atif0311/foundit-mern).
+
+**Live application:** Not deployed yet. The frontend and backend run locally, and the backend connects to MongoDB Atlas. Suggested deployment path: MongoDB Atlas + Render (backend, set the env vars above) + Vercel/Netlify (frontend, set `VITE_API_URL`).

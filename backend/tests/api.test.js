@@ -9,7 +9,8 @@ const app = require('../server');
 let mongod;
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
+  // Mongoose 9's MongoDB driver needs a compatible MongoDB server binary.
+  mongod = await MongoMemoryServer.create({ binary: { version: '7.0.14' } });
   await mongoose.connect(mongod.getUri());
   // Make sure unique indexes exist before tests rely on them
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
