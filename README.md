@@ -96,9 +96,9 @@ A Postman collection is in `docs/FoundIt.postman_collection.json` (import it, se
 **Automated API tests** (`cd server && npm test`) cover: registration, password hashing, duplicate email, invalid input, login success / wrong password / unknown email, `/me` token checks, item creation + validation, spoofed `reportedBy`, search and filters, get by id (200/404/400), owner-only edit and delete (403), claim creation and validation, duplicate-claim prevention, own-item and lost-item claims, hidden contact details, accept / reject, authorization, auto-rejection of other claims, and cascade delete.
 Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so it needs internet access.
 
-**Manual checklist** (frontend – to be ticked off by you while running the app): theme toggle and persistence after refresh in both themes on every page, responsive layout and mobile drawer, protected-route redirect and return to the original page after login, form validation messages, image upload, claim flow with two accounts.
+**Manual checklist** (not fully verified): theme persistence across refreshes and pages, mobile drawer and responsive layouts, protected-route return-to-page flow, form validation, image upload, and end-to-end claims using two accounts still need browser-level checks.
 
-**Verified in this workspace (11 Dec 2026):** `npm test -- --runInBand` passed all 22 API tests; `npm run build` completed the Vite 8 production build; `npm audit` reported 0 vulnerabilities after the client dependency updates. The browser-based manual checklist below has not been run.
+**Verified in this workspace (12 Dec 2026):** `server`: `npm test -- --runInBand` passed all 22 API tests. `client`: `npm run build` completed the Vite 8 production build. Local smoke checks returned HTTP 200 for the frontend, `/api/health`, and `/api/items`. The API smoke check used a disposable in-memory MongoDB; a persistent MongoDB connection was not verified because MongoDB is not running locally. The earlier `npm audit` check reported 0 vulnerabilities after the client dependency updates. Browser interaction checks are still needed for the manual checklist above.
 
 ### Known limitations
 - Images are stored as base64 in MongoDB (fine for a demo; use object storage at scale).
@@ -108,7 +108,7 @@ Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so i
 - No frontend automated tests; the UI is tested manually.
 
 ## Code0 usage
-_Fill this section in yourself, honestly, with 3–5 activities where you actually used the Code0 extension while working on this project (for example architecture, API creation, schemas, React/theme work, debugging). For each: how Code0 helped, what you verified yourself, and the outcome._ This code was not written with Code0, so nothing is claimed here on your behalf.
+_Code0 activity documentation is pending._ The Code0 extension is installed, but its sign-in requires a Frigga organisation account. No Code0-assisted coding activity is claimed until the extension is authenticated and used; document 3–5 genuine activities, your independent checks, and their outcomes after access is available.
 
 ## Deployment
 Not deployed. Suggested path: MongoDB Atlas + Render (server, set the env vars above) + Vercel/Netlify (client, set `VITE_API_URL`).
