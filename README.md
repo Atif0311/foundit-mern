@@ -136,12 +136,18 @@ Note: the first run downloads a MongoDB binary for `mongodb-memory-server`, so i
 - The browse search uses regex matching, not a full-text index.
 - No frontend automated tests; the UI is tested manually.
 
-## Code0 usage
-CodeZero was used with the user's approval to send project context through the connected OpenRouter provider. The extension showed that free-model providers may retain prompts or use them for training. The following work was reviewed independently:
+## AI development experience
+FoundIt received assistance from both the Code0 VS Code extension and ChatGPT/Codex in separate activities. The Code0 examples below are specific extension sessions; they are not a claim that Code0 produced the entire application. Project checks and edits performed with ChatGPT/Codex are identified separately.
 
-1. **Frontend debugging:** CodeZero traced the blank page to stale/incomplete Vite dependency optimization and suggested clearing the optimize cache. I independently confirmed the React optimized module requests returned 504 `Outdated Optimize Dep`, restarted Vite with `--force`, and verified the browse page rendered without console errors.
-2. **Architecture review:** CodeZero summarized the frontend/backend structure and API boundaries. I checked its description against the actual routes, models, controllers, React pages, and the API tests. The implementation follows the requested modular structure; browser automation and persistent-database checks were tracked separately. The API suite passed before the Mongoose upgrade; its post-upgrade status is recorded above.
-3. **MongoDB and security review:** CodeZero flagged dependency and input/privacy concerns. I independently pinged the configured database, checked collection/index metadata and document references without changing records, ran npm audits, and updated Mongoose plus the in-memory MongoDB test fixture. Production dependencies now audit clean; the full server audit still has moderate findings in development/test dependencies.
+### Code0 activities
+Code0 was used with the user's approval to send project context through the connected OpenRouter provider. The extension displayed a notice that free-model providers may retain prompts or use them for training.
+
+1. **Frontend debugging (Code0):** Code0 suggested checking Vite's dependency optimization after the blank page appeared. **Verification:** React optimized module requests showed `504 Outdated Optimize Dep`; restarting Vite with `--force` restored the browse page, which rendered without console errors.
+2. **Architecture review (Code0):** Code0 summarized the frontend/backend structure and API boundaries. **Verification:** The summary was compared with the actual routes, models, controllers, React pages, and API tests. The API suite passed before the Mongoose upgrade; its post-upgrade status is recorded above.
+3. **MongoDB and security review (Code0):** Code0 flagged dependency and input/privacy concerns. **Verification:** A read-only Atlas ping, collection/index inspection, and reference-integrity checks succeeded; dependency audits found no critical findings after updates. The Mongoose and in-memory MongoDB dependency updates were later made with ChatGPT/Codex assistance, separately from Code0.
+
+### Other AI assistance
+ChatGPT/Codex also assisted with project maintenance and documentation in this conversation, including dependency updates, renaming the `client`/`server` folders to `frontend`/`backend`, adding demo records and illustrations, and updating the README and screenshots. These contributions are distinct from the Code0 activities above.
 
 ## Deployment
 **Source repository:** [github.com/Atif0311/foundit-mern](https://github.com/Atif0311/foundit-mern).
