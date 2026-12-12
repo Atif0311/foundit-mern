@@ -147,7 +147,7 @@ Code0 was used with the user's approval to send project context through the conn
 3. **MongoDB and security review (Code0):** Code0 flagged dependency and input/privacy concerns. **Verification:** A read-only Atlas ping, collection/index inspection, and reference-integrity checks succeeded; dependency audits found no critical findings after updates. The Mongoose and in-memory MongoDB dependency updates were later made with ChatGPT/Codex assistance, separately from Code0.
 
 ### Other AI assistance
-ChatGPT/Codex also assisted with project maintenance and documentation in this conversation, including dependency updates, renaming the `client`/`server` folders to `frontend`/`backend`, adding demo records and illustrations, and updating the README and screenshots. These contributions are distinct from the Code0 activities above.
+ChatGPT/Codex also assisted with project maintenance and documentation in this conversation, including dependency updates, adding demo records and illustrations, and updating the README and screenshots. These contributions are distinct from the Code0 activities above.
 
 ## Deployment
 **Source repository:** [github.com/Atif0311/foundit-mern](https://github.com/Atif0311/foundit-mern).
